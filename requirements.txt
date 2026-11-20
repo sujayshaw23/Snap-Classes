@@ -1,0 +1,16 @@
+# utilitites
+numpy
+pandas
+#Face Recognition
+scikit-learn
+dlib-bin
+https://github.com/ageitgey/face_recognition_models/archive/refs/heads/master.zip
+setuptools<70.0.0
+
+supabase
+bcrypt
+segno
+pillow
+
+streamlit
+
