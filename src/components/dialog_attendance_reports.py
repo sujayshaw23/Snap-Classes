@@ -176,7 +176,7 @@ def _apply_attendance_reports_css() -> None:
                 border-collapse: collapse;
                 font-family: 'Outfit', 'Montserrat', sans-serif;
                 font-size: 0.9rem;
-                min-width: 720px;
+                min-width: 620px;
             }
             .report-table thead th {
                 position: sticky;
@@ -235,24 +235,6 @@ def _apply_attendance_reports_css() -> None:
                 padding: 4px 11px;
                 border-radius: 9999px;
                 white-space: nowrap;
-            }
-            .method-pill {
-                display: inline-block;
-                background: #F1F5F9;
-                color: #334155;
-                font-size: 0.78rem;
-                font-weight: 700;
-                padding: 3px 9px;
-                border-radius: 9999px;
-                white-space: nowrap;
-            }
-            .method-pill.ai {
-                background: #E0E3FF;
-                color: #5865F2;
-            }
-            .method-pill.manual {
-                background: #FCE7F3;
-                color: #BE185D;
             }
             .report-empty-box {
                 background: #FFFFFF;
@@ -383,7 +365,7 @@ def compute_summary_metrics(
 
 
 def _render_report_table(rows: list[dict]) -> None:
-    """Render the 7-column Attendance Records table."""
+    """Render the 6-column Attendance Records table."""
     body_html = []
     for idx, row in enumerate(rows, start=1):
         sid = escape(str(row.get("student_id", "")))
@@ -391,16 +373,11 @@ def _render_report_table(rows: list[dict]) -> None:
         att_date = escape(str(row.get("date") or "—"))
         att_time = escape(str(row.get("attendance_time") or "—"))
         status = str(row.get("status", "Present"))
-        method = str(row.get("method") or "—")
 
         if status.lower() == "absent":
             status_html = "<span class='report-status-absent'>&#10006; Absent</span>"
         else:
             status_html = f"<span class='report-status-present'>&#10004; {escape(status)}</span>"
-
-        method_lower = method.lower()
-        method_cls = "ai" if method_lower == "ai" else ("manual" if method_lower == "manual" else "")
-        method_html = f"<span class='method-pill {method_cls}'>{escape(method)}</span>"
 
         body_html.append(
             f"<tr>"
@@ -410,7 +387,6 @@ def _render_report_table(rows: list[dict]) -> None:
             f"<td>{att_date}</td>"
             f"<td>{att_time}</td>"
             f"<td>{status_html}</td>"
-            f"<td>{method_html}</td>"
             f"</tr>"
         )
 
@@ -426,7 +402,6 @@ def _render_report_table(rows: list[dict]) -> None:
                         <th>Attendance Date</th>
                         <th>Attendance Time</th>
                         <th>Attendance Status</th>
-                        <th>Attendance Method</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -454,7 +429,6 @@ def build_attendance_csv_bytes(rows: list[dict], subject: dict | None) -> bytes:
             "Attendance Date",
             "Attendance Time",
             "Attendance Status",
-            "Attendance Method",
         ]
     )
     seen_keys = set()
@@ -478,7 +452,6 @@ def build_attendance_csv_bytes(rows: list[dict], subject: dict | None) -> bytes:
                 att_date,
                 row.get("attendance_time", "—"),
                 row.get("status", "Present"),
-                row.get("method", "—"),
             ]
         )
     return buf.getvalue().encode("utf-8")
@@ -866,7 +839,7 @@ def _inject_calendar_date_logic(session_start: date) -> None:
 
 
 def _render_saved_records_view(subjects: list[dict], default_subject: dict | None) -> None:
-    """Render saved Supabase attendance report with summary cards, date/range picker, 7-col table, and CSV."""
+    """Render saved Supabase attendance report with summary cards, date/range picker, 6-col table, and CSV."""
     if not subjects:
         st.info("Please create a subject first to view attendance records.")
         if st.button("Close", type="secondary", width="stretch", key="close_no_sub_saved_btn"):
@@ -1125,7 +1098,7 @@ def _set_report_view(view_name: str) -> None:
 
 @st.dialog("Attendance Reports", width="large")
 def attendance_reports_dialog() -> None:
-    """Centered Attendance Reports modal with summary cards, 7-col table, and save-status indicator."""
+    """Centered Attendance Reports modal with summary cards, 6-col table, and save-status indicator."""
     _apply_attendance_reports_css()
 
     subjects = _get_teacher_subjects_list()
