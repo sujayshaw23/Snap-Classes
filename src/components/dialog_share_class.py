@@ -11,7 +11,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 
-app_domain = "https://snapclass-main.streamlit.app"
+app_domain = "https://snapclass-face-voice-ai-attendance.streamlit.app"
 
 
 def get_app_base_url() -> str:
