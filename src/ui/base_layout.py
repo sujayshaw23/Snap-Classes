@@ -20,14 +20,23 @@ def style_background_home():
                 border-radius: 0.8rem;
             }
 
-            /* Home page: headings on the blue background are light,
-               headings inside the light cards stay dark */
-            .stApp h1, .stApp h2{
+            /* Home page: text on the blue background is light,
+               text inside the light cards stays dark */
+            .stApp h1, .stApp h2, .stApp h3,
+            .stApp p, .stApp label{
                 color:#E0E3FF !important;
             }
             .stApp div[data-testid="stColumn"] h1,
-            .stApp div[data-testid="stColumn"] h2{
+            .stApp div[data-testid="stColumn"] h2,
+            .stApp div[data-testid="stColumn"] h3,
+            .stApp div[data-testid="stColumn"] p,
+            .stApp div[data-testid="stColumn"] label{
                 color:#0F1B5C !important;
+            }
+            /* keep button text white everywhere */
+            .stApp button p,
+            .stApp div[data-testid="stColumn"] button p{
+                color:#FFFFFF !important;
             }
         </style>
     """, unsafe_allow_html=True)
@@ -49,6 +58,11 @@ def style_base_layout():
             @import url('https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap');
             @import url('https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap');
 
+            /* Force light colour scheme so phone dark mode cannot change it */
+            :root, html, body{
+                color-scheme: light !important;
+            }
+
             /* Hide top bar of streamlit */
             #MainMenu, header, footer{
                 visibility:hidden;
@@ -57,8 +71,18 @@ def style_base_layout():
                 padding-top:1.5rem !important;
             }
 
-            /* Headings: dark navy so they are readable on the light
-               background in both light and dark mode (phone included) */
+            /* Normal text, labels and captions: dark navy */
+            .stApp p,
+            .stApp label,
+            .stApp li,
+            [data-testid="stWidgetLabel"] p,
+            [data-testid="stCameraInput"] label,
+            [data-testid="stCaptionContainer"],
+            [data-testid="stCaptionContainer"] *{
+                color:#0F1B5C !important;
+            }
+
+            /* Headings */
             h1{
                 font-family:'Climate Crisis',sans-serif !important;
                 font-size: 3.5rem !important;
@@ -82,11 +106,28 @@ def style_base_layout():
                 color:#0F1B5C !important;
             }
 
-            /* Labels, captions and camera text */
-            [data-testid="stWidgetLabel"] p,
-            [data-testid="stCameraInput"] label,
-            [data-testid="stCaptionContainer"],
-            [data-testid="stCaptionContainer"] *{
+            /* Inputs, dropdowns and text areas: white with dark text */
+            input, textarea,
+            [data-baseweb="input"],
+            [data-baseweb="base-input"],
+            [data-baseweb="select"] > div,
+            [data-baseweb="textarea"]{
+                background:#FFFFFF !important;
+                color:#0F1B5C !important;
+            }
+            [data-baseweb="popover"] ul,
+            [data-baseweb="popover"] li{
+                background:#FFFFFF !important;
+                color:#0F1B5C !important;
+            }
+
+            /* Info / success / warning / error boxes: light card, dark text */
+            [data-testid="stAlert"]{
+                background:#FFFFFF !important;
+                border:1px solid #C7CCF5 !important;
+                border-radius:1rem !important;
+            }
+            [data-testid="stAlert"] *{
                 color:#0F1B5C !important;
             }
 
@@ -117,6 +158,11 @@ def style_base_layout():
             }
             button:hover{
                 transform:scale(1.05);
+            }
+            /* Button text always white */
+            .stApp button p,
+            .stApp button span{
+                color:#FFFFFF !important;
             }
 
             /* Smaller headings on phones so they fit the screen */
