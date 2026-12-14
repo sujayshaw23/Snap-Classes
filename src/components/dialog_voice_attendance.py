@@ -5,6 +5,11 @@ from src.database.db import record_attendance_log, update_student_voice_embeddin
 from src.pipelines.voice_pipeline import get_voice_embedding, identify_speaker
 
 
+def _has_embedding(emb) -> bool:
+    """Safe check that works for None, lists, and NumPy arrays."""
+    return emb is not None and len(emb) > 0
+
+
 def _apply_voice_modal_css() -> None:
     st.markdown(
         """
@@ -64,6 +69,9 @@ def voice_attendance_dialog(student: dict, subject: dict) -> None:
     """Modal enabling a student to enroll voice (if needed) and mark attendance by voice."""
     _apply_voice_modal_css()
 
+    # Always use the latest student data (voice embedding may have just been saved)
+    student = st.session_state.get("student_data", student)
+
     student_id = student.get("student_id")
     student_name = student.get("name") or "Student"
     sub_key = f"{subject.get('subject_id', '')}_{subject.get('subject_code', '')}"
@@ -83,7 +91,7 @@ def voice_attendance_dialog(student: dict, subject: dict) -> None:
 
     stored_embedding = student.get("voice_embedding")
 
-    if not stored_embedding:
+    if not _has_embedding(stored_embedding):
         st.info(
             "You haven't enrolled your voice profile yet. "
             "Record a short phrase once so we can verify your voice for attendance."
@@ -104,15 +112,17 @@ def voice_attendance_dialog(student: dict, subject: dict) -> None:
             else:
                 with st.spinner("Creating your voice profile..."):
                     new_emb = get_voice_embedding(enroll_audio.getvalue())
-                    if not new_emb:
+                    if not _has_embedding(new_emb):
                         st.error("Could not extract a voice signature. Please record clearly and try again.")
                     else:
                         try:
                             update_student_voice_embedding(student_id, new_emb)
                             st.session_state["student_data"]["voice_embedding"] = new_emb
-                            st.success("Voice profile saved! Now record below to mark attendance.")
                         except Exception as exc:
                             st.error(f"Could not save voice profile: {exc}")
+                        else:
+                            # Rerun the dialog so the "Verify & Mark Attendance" section appears
+                            st.rerun(scope="fragment")
     else:
         st.write("Record a short phrase to verify your identity and mark attendance:")
         att_audio = st.audio_input(
@@ -131,7 +141,7 @@ def voice_attendance_dialog(student: dict, subject: dict) -> None:
             else:
                 with st.spinner("Verifying your voice..."):
                     live_emb = get_voice_embedding(att_audio.getvalue())
-                    if not live_emb:
+                    if not _has_embedding(live_emb):
                         st.error("Could not process audio. Please try recording again.")
                     else:
                         matched_id, score = identify_speaker(
@@ -140,14 +150,15 @@ def voice_attendance_dialog(student: dict, subject: dict) -> None:
                         if matched_id == student_id:
                             try:
                                 record_attendance_log(student_id, subject)
+                            except Exception as exc:
+                                st.error(f"Voice matched, but failed to save attendance: {exc}")
+                            else:
                                 st.session_state["join_feedback"] = (
                                     "success",
                                     f"Voice verified ({score:.0%} match)! Attendance marked for "
                                     f"{subject['name']} ({subject['subject_code']}).",
                                 )
                                 st.rerun()
-                            except Exception as exc:
-                                st.error(f"Voice matched, but failed to save attendance: {exc}")
                         else:
                             st.error(
                                 f"Voice did not match your enrolled profile (match score: {score:.2f}). "
@@ -170,7 +181,7 @@ def voice_attendance_dialog(student: dict, subject: dict) -> None:
                 else:
                     with st.spinner("Updating voice profile..."):
                         new_emb = get_voice_embedding(re_audio.getvalue())
-                        if not new_emb:
+                        if not _has_embedding(new_emb):
                             st.error("Could not process audio. Please try again.")
                         else:
                             try:
